@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <!-- viewport-fit=cover lets the top bar's color reach behind the iPhone's clock; the CSS pads it back down. -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <!-- Added to a home screen, it opens full-screen as "Meal Planner" with the plate icon. -->
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Meal Planner" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <title>Dining Hall Meal Planner</title>
+    <script>
+      // Picks light or dark colors before the page draws, so it never flashes the wrong ones (see src/theme.ts).
+      // Dark unless the viewer picked light on this device.
+      let saved = null
+      try {
+        saved = localStorage.getItem('theme')
+      } catch {
+        // Storage can be blocked; then nothing was picked, so the page starts dark.
+      }
+      document.documentElement.dataset.theme = saved === 'light' ? 'light' : 'dark'
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

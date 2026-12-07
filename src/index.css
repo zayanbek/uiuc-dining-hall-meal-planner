@@ -1,0 +1,2335 @@
+:root {
+  color-scheme: light;
+  --background: #f6f7f9;
+  --surface: #ffffff;
+  --text: #1c1f24;
+  --muted: #5c6370;
+  --border: #dde1e6;
+  --accent: #13294b; /* Illinois blue */
+  --accent-text: #ffffff;
+  --ok: #1f7a3d;
+  --ok-soft: #e3f4e8;
+  --check: #8a5a00;
+  --check-soft: #fdf1d8;
+  --avoid: #a1262c;
+  --avoid-soft: #fbe5e6;
+  /* MyPlate colors for the drawn plate */
+  --plate-grain: #f9d29b;
+  --plate-grain-strong: #f0a53c;
+  --plate-protein: #d6c8ef;
+  --plate-protein-strong: #9c7fd6;
+  --plate-vegetable: #bfe3b8;
+  --plate-vegetable-strong: #6cbf5e;
+  --plate-fruit: #f6c0bb;
+  --plate-fruit-strong: #e5675c;
+  --plate-empty: #e6e8eb;
+  /* Line color for the meal log charts (validated against the light surface) */
+  --chart-series: #2a78d6;
+
+  /* One set of sizes for the whole app, so buttons, cards, and gaps match on every screen. */
+  --radius-sm: 8px; /* small buttons and inner boxes */
+  --radius-md: 10px; /* regular buttons, inputs, inner panels */
+  --radius-lg: 12px; /* cards */
+  --radius-xl: 16px; /* big gradient buttons */
+  --tap-sm: 36px; /* small buttons and chips */
+  --tap-icon: 40px; /* round icon buttons: star and plus */
+  --tap-md: 44px; /* regular buttons and inputs */
+  --tap-lg: 52px; /* the main action on a card or form */
+  --card-padding: 14px;
+  --card-gap: 12px; /* between stacked cards */
+  --text-to-button: 16px; /* between a paragraph and a button under it */
+
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-size: 17px;
+  line-height: 1.45;
+  color: var(--text);
+  background: var(--background);
+}
+
+/* Set by useTheme (src/theme.ts): the viewer's choice, or the phone's setting until they pick one. */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --background: #121418;
+  --surface: #1c1f25;
+  --text: #e9ecf0;
+  --muted: #a3aab5;
+  --border: #2f343c;
+  --accent: #ff7a3d; /* Illinois orange reads better on dark */
+  --accent-text: #121418;
+  --ok: #6fd18f;
+  --ok-soft: #173322;
+  --check: #f2c25c;
+  --check-soft: #3a2f14;
+  --avoid: #f08a8e;
+  --avoid-soft: #3d1c1e;
+  --plate-grain: #6b4a17;
+  --plate-grain-strong: #a8711f;
+  --plate-protein: #47366e;
+  --plate-protein-strong: #6d52a8;
+  --plate-vegetable: #2d5626;
+  --plate-vegetable-strong: #46853b;
+  --plate-fruit: #6e2c27;
+  --plate-fruit-strong: #a8443b;
+  --plate-empty: #2a2e35;
+  --chart-series: #3987e5;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--background);
+}
+
+.app {
+  max-width: 640px;
+  margin: 0 auto;
+  /* Clear of a sideways notch and the home-screen bar on an iPhone; plain 16 px / 40 px everywhere else. */
+  padding: 16px max(16px, env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom))
+    max(16px, env(safe-area-inset-left));
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.6rem;
+}
+
+.subtitle {
+  margin: 4px 0 16px;
+  color: var(--muted);
+}
+
+.choice-button {
+  flex: 1;
+  min-height: var(--tap-md);
+  padding: 8px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.choice-button[aria-pressed='true'] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
+/* A button on its own under text or a list, not in a row of controls. */
+.stacked-button {
+  display: block;
+  margin-top: var(--text-to-button);
+}
+
+/* Under a card (like Show older days under the last plate), the button needs the same room a new section gets. */
+.station + .stacked-button {
+  margin-top: 24px;
+}
+
+/* A heading that starts a new part of the page, like Full menu or Logged plates.
+   Listed with .section-title so it wins over that class's plain margin below. */
+.section-heading,
+.section-title.section-heading {
+  margin: 24px 0 4px;
+}
+
+.meal-title {
+  margin: 12px 0 4px;
+  font-size: 1.25rem;
+}
+
+/* Read by screen readers but not drawn, such as the punctuation between a button's visible words. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.status {
+  padding: var(--card-padding);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.status-error {
+  border-color: var(--avoid);
+  background: var(--avoid-soft);
+}
+
+/* A heads-up, not a failure (a rating kept on this phone only): tinted with the top bar's color. */
+.status-note {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface));
+}
+
+.status-error p {
+  margin: 0 0 12px;
+}
+
+.summary {
+  margin: 4px 0 8px;
+  color: var(--muted);
+}
+
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--tap-md);
+  cursor: pointer;
+}
+
+.toggle input {
+  width: 20px;
+  height: 20px;
+}
+
+/* "Today so far" at the top of Log: today's calories and protein against the daily targets. */
+.today-totals {
+  margin-bottom: var(--card-gap);
+  padding: var(--card-padding);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.today-totals-title {
+  margin: 0 0 4px;
+  font-size: 0.95rem;
+  color: var(--muted);
+}
+
+.today-totals-numbers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+/* Add food from outside the halls, on Log. */
+.add-food {
+  margin-bottom: var(--card-gap);
+}
+
+.add-food > .stacked-button {
+  width: 100%;
+  margin-top: 0;
+}
+
+/* On the empty Log page it comes under Go to Plan, so it needs the room a new section gets. */
+.log-empty .add-food {
+  margin-top: 24px;
+}
+
+.add-food-panel {
+  padding: var(--card-padding);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.add-food-panel .plate-header {
+  margin-bottom: 4px;
+}
+
+.add-food-heading {
+  margin: 16px 0 6px;
+  font-size: 1rem;
+}
+
+.saved-foods {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.saved-food {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+  border-top: 1px solid var(--border);
+}
+
+.saved-food-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.saved-food-name {
+  font-weight: 600;
+}
+
+.food-name-input {
+  width: 100%;
+  min-height: var(--tap-md);
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text);
+  /* 16px or more stops iPhones from zooming in when the box is tapped. */
+  font: inherit;
+  font-size: 1rem;
+}
+
+.station {
+  margin-top: var(--card-gap);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+
+.station > summary {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  padding-right: var(--card-padding);
+  color: inherit;
+  font-size: inherit;
+  list-style: none;
+}
+
+.station > summary::-webkit-details-marker {
+  display: none;
+}
+
+/* A chevron that points down when the station is open. */
+.station > summary::after {
+  content: '▸';
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 1.1rem;
+  transition: transform 0.15s;
+}
+
+.station[open] > summary::after {
+  transform: rotate(90deg);
+}
+
+.station[open] > summary {
+  border-bottom: 1px solid var(--border);
+}
+
+.station h3 {
+  margin: 0;
+  padding: 10px var(--card-padding);
+  font-size: 1.05rem;
+}
+
+.station-favorites {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.station ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dish {
+  padding: 10px var(--card-padding);
+  border-top: 1px solid var(--border);
+}
+
+.dish:first-child {
+  border-top: none;
+}
+
+.dish-avoid .dish-name {
+  color: var(--muted);
+}
+
+.dish-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.dish-name {
+  font-weight: 600;
+}
+
+/* A long dish name wraps instead of pushing ☆ and ＋ off a narrow screen (WCAG 1.4.10 and 1.4.12). */
+.dish-top .dish-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.badge {
+  flex-shrink: 0;
+  /* Wide enough for the longest verdict, so dish names after OK, Check, and Avoid line up. */
+  min-width: 4.8em;
+  padding: 1px 8px;
+  text-align: center;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.badge-ok {
+  color: var(--ok);
+  background: var(--ok-soft);
+}
+
+.badge-check {
+  color: var(--check);
+  background: var(--check-soft);
+}
+
+.badge-avoid {
+  color: var(--avoid);
+  background: var(--avoid-soft);
+}
+
+.dish-detail {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+details summary {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.ingredients {
+  margin: 4px 0 0;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.footnote {
+  margin-top: 24px;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.section-title {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.plate {
+  margin: var(--card-gap) 0 0;
+  padding: var(--card-padding);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  border: 2px solid var(--accent);
+}
+
+.small-button {
+  min-height: var(--tap-sm);
+  padding: 4px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+/* A small button for the hall and meal that is open right now. */
+.small-button[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
+.plate-hint {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.plate-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.plate-header .section-title {
+  flex: 1;
+}
+
+/* Change main and Try another: a row of equal buttons under the plate's title. */
+.plate-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.plate-actions .small-button {
+  flex: 1;
+}
+
+.plate-list {
+  margin: 10px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.plate-item {
+  padding: 8px 0;
+  border-top: 1px solid var(--border);
+}
+
+.plate-item-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.plate-item-top .dish-name {
+  flex: 1;
+}
+
+.plate-item-buttons {
+  display: flex;
+  gap: 8px;
+}
+
+.add-dish-button {
+  width: 100%;
+}
+
+.swap-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.swap-choice {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-height: var(--tap-md);
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--background);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.swap-choice .dish-detail {
+  margin: 0;
+}
+
+.surprise-choice {
+  border: 2px dashed var(--accent);
+}
+
+.plate-totals {
+  margin: 8px 0 0;
+}
+
+.plate-totals .met {
+  color: var(--ok);
+}
+
+.plate-totals .short {
+  color: var(--check);
+}
+
+.plate-circle {
+  position: relative;
+  /* Reaches into the card's side padding so the plate is as big as the phone allows. */
+  width: min(calc(100% + 20px), 400px);
+  aspect-ratio: 1;
+  margin: 12px 0 4px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  border: 6px solid var(--border);
+  box-shadow: inset 0 0 0 4px var(--surface);
+}
+
+.plate-divider {
+  position: absolute;
+  left: calc(50% - 2.5px);
+  top: 0;
+  width: 5px;
+  height: 50%;
+  /* Pivots on the plate's center, so rotating it points the line at a section boundary. */
+  transform-origin: 50% 100%;
+  background: var(--surface);
+  pointer-events: none;
+}
+
+.plate-section {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-height: var(--tap-md);
+  padding: 4px;
+  border: 2px solid transparent;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+}
+
+.plate-section[aria-pressed='true'] {
+  border-color: var(--text);
+}
+
+.plate-section-name {
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.plate-section-dish {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.plate-section-dish.only-dish {
+  -webkit-line-clamp: 3;
+}
+
+.plate-section-more {
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.section-detail {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  border-left: 6px solid var(--plate-empty);
+  background: var(--background);
+}
+
+.section-detail h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.section-detail-grain {
+  border-left-color: var(--plate-grain-strong);
+}
+
+.section-detail-protein {
+  border-left-color: var(--plate-protein-strong);
+}
+
+.section-detail-vegetable {
+  border-left-color: var(--plate-vegetable-strong);
+}
+
+.section-detail-fruit {
+  border-left-color: var(--plate-fruit-strong);
+}
+
+.top-bar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  /*
+   * Opened from the home screen, the page runs up behind the iPhone's clock and, sideways, its notch. The bar's color
+   * fills that space and its buttons move clear of it. These are 0 in a normal browser tab.
+   */
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
+  background: var(--accent);
+  color: var(--accent-text);
+  box-shadow: 0 2px 6px rgb(0 0 0 / 15%);
+}
+
+.top-bar-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 8px 16px;
+}
+
+/* The light/dark switch and the settings gear at the right end of the bar; narrow so the Diet box keeps room on a phone. */
+.top-bar-icon-button {
+  flex-shrink: 0;
+  width: 40px;
+  height: 48px;
+  border: 1px solid rgb(255 255 255 / 35%);
+  border-radius: var(--radius-md);
+  background: rgb(255 255 255 / 12%);
+  font-size: 1.3rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.top-bar-icon {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+}
+
+/* The Hall and Diet boxes: a tap anywhere on the box opens its list. */
+.top-bar-control {
+  position: relative;
+  display: flex;
+  border: 1px solid rgb(255 255 255 / 35%);
+  border-radius: var(--radius-md);
+  background: rgb(255 255 255 / 12%);
+  color: inherit;
+}
+
+.top-bar-control:has(.top-bar-select:focus-visible) {
+  outline: 2px solid currentColor;
+  outline-offset: 1px;
+}
+
+.top-bar-hall {
+  flex: 0 0 auto;
+  min-width: 96px;
+}
+
+.top-bar-diet {
+  flex: 1;
+  min-width: 0;
+}
+
+.top-bar-label {
+  position: absolute;
+  top: 4px;
+  left: 10px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+
+.top-bar-select {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 48px;
+  padding: 18px 14px 4px 10px;
+  border: none;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
+.top-bar-select:focus {
+  outline: none;
+}
+
+.top-bar-value {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* A chevron drawn from two borders; it flips up while the list is open. */
+.top-bar-arrow {
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  margin-top: -4px;
+  border-right: 2.5px solid currentColor;
+  border-bottom: 2.5px solid currentColor;
+  transform: rotate(45deg);
+  transition: transform 0.2s ease;
+}
+
+.top-bar-arrow-open {
+  margin-top: 4px;
+  transform: rotate(225deg);
+}
+
+/* The open list: a card under the box, in the page's own colors rather than the bar's. */
+.picker-panel {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: max(100%, 260px);
+  max-width: calc(100vw - 32px);
+  max-height: min(70vh, 480px);
+  overflow-y: auto;
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 25%);
+  animation: picker-open 0.15s ease-out;
+}
+
+/* The Diet box sits right of center, so its list grows leftward to stay on a phone's screen. */
+.top-bar-diet .picker-panel {
+  right: 0;
+  left: auto;
+}
+
+@keyframes picker-open {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+.picker-option {
+  display: flex;
+  /* The panel has a max height; without this, rows squeeze to fit it and their text overlaps the next row. */
+  flex-shrink: 0;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--tap-md);
+  padding: 8px 10px;
+  border: none;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.picker-option:hover,
+.picker-option:focus-visible {
+  background: var(--background);
+  outline: none;
+}
+
+/* Keyboard focus needs more than the faint hover background to be seen (WCAG 2.4.7). */
+.picker-option:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+
+.picker-option[aria-selected='true'] {
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface));
+}
+
+.picker-option-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.picker-option-label {
+  font-weight: 700;
+}
+
+.picker-option-detail {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.picker-check {
+  flex-shrink: 0;
+  color: var(--accent);
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .top-bar-arrow,
+  .picker-panel {
+    transition: none;
+    animation: none;
+  }
+}
+
+.allergy-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.chip {
+  min-height: var(--tap-sm);
+  padding: 4px 14px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.chip[aria-pressed='true'] {
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
+.segmented {
+  position: relative;
+  display: flex;
+  margin-bottom: 10px;
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--border);
+}
+
+.segmented-thumb {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 18%);
+  transition: transform 0.25s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .segmented-thumb {
+    transition: none;
+  }
+}
+
+.segmented-option {
+  position: relative; /* above the sliding thumb */
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 4px;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  cursor: pointer;
+}
+
+.segmented-option[aria-checked='true'] {
+  color: var(--text);
+}
+
+.segmented-icon {
+  font-size: 1.1rem;
+  line-height: 1.2;
+}
+
+.segmented-label {
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.segmented-detail {
+  font-size: 0.75rem;
+}
+
+.build-plate-button {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 72px;
+  padding: 12px 16px;
+  border: none;
+  border-radius: var(--radius-xl);
+  /* Deeper versions of the plate's vegetable green and protein purple, so white text stays readable. */
+  background: linear-gradient(120deg, #2e7d32, #6a4fb3);
+  color: #ffffff;
+  font: inherit;
+  text-align: left;
+  box-shadow: 0 4px 14px rgb(0 0 0 / 20%);
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.build-plate-button:active {
+  transform: scale(0.98);
+}
+
+.build-plate-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.build-plate-icon {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #ffffff;
+  padding: 3px;
+}
+
+.build-plate-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.build-plate-title {
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+
+.build-plate-subtitle {
+  font-size: 0.85rem;
+  opacity: 0.9;
+}
+
+.build-plate-arrow {
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+
+.plate-start {
+  margin: var(--card-gap) 0 0;
+}
+
+/* A first visit's welcome at the very top of Plan, asking which diet to check the menu against. */
+.welcome-card {
+  margin: 0 0 16px;
+  padding: var(--card-padding);
+  border: 2px solid var(--accent);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+/* The iPhone's Share symbol inside a step of the Add to Home Screen card, sized to the text. */
+.share-icon {
+  width: 0.8em;
+  height: 1em;
+  vertical-align: -0.12em;
+}
+
+.welcome-intro {
+  margin: 6px 0 0;
+}
+
+.welcome-question {
+  margin: 16px 0 8px;
+  font-size: 1rem;
+}
+
+/* The diet tapped on the welcome card, before Start saves it. */
+.welcome-card .swap-choice[aria-pressed='true'] {
+  border: 2px solid var(--accent);
+  font-weight: 600;
+}
+
+.welcome-start {
+  width: 100%;
+  margin-top: 16px;
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
+.welcome-start:disabled {
+  background: var(--surface);
+  border-color: var(--border);
+  color: var(--muted);
+  font-weight: normal;
+  cursor: default;
+}
+
+/* Past plates rated 4★ or more, offered under Build my plate. */
+.repeat-plates {
+  margin-top: var(--card-gap);
+  padding: var(--card-padding);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+/* The Log tab's Show charts button, styled like Build my plate so a viewer who hasn't opened the charts notices it. */
+.show-charts-button {
+  margin: 0;
+}
+
+.show-charts-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #ffffff;
+  font-size: 1.5rem;
+}
+
+.favorite-button {
+  flex-shrink: 0;
+  min-width: var(--tap-icon);
+  min-height: var(--tap-icon);
+  margin-left: auto;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  font-size: 1.35rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.favorite-button.is-favorite {
+  color: #e8a317;
+}
+
+.favorites-today {
+  margin: var(--card-gap) 0 0;
+  padding: var(--card-padding);
+  border-radius: var(--radius-lg);
+  border: 1px solid #e8a317;
+  background: var(--surface);
+}
+
+.favorites-today ul {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The card at the top of Plan: each favorite served today, with a button per hall and meal.
+   It sits above the page title, so it takes the page's top edge and leaves the usual gap below. */
+.favorites-today.favorite-alerts {
+  margin: 0 0 16px;
+}
+
+/* "← Back to PAR Dinner" at the top of Plan, after a favorite's button switched the menu. */
+.jump-back {
+  display: block;
+  margin: 0 0 12px;
+}
+
+.favorite-alert {
+  display: flex;
+  flex-direction: column;
+  padding: 8px 0;
+  border-top: 1px solid var(--border);
+}
+
+.favorite-alert .dish-name {
+  overflow-wrap: anywhere;
+}
+
+.favorite-alert:first-child {
+  border-top: none;
+}
+
+.favorite-alert-places {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.ate-button {
+  width: 100%;
+  min-height: var(--tap-lg);
+  margin-top: 12px;
+  border: 2px solid var(--ok);
+  border-radius: var(--radius-lg);
+  background: var(--ok-soft);
+  color: var(--ok);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ate-confirmation {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: var(--tap-lg);
+  margin: 12px 0 0;
+  padding: 0 var(--card-padding);
+  border-radius: var(--radius-lg);
+  background: var(--ok-soft);
+  color: var(--ok);
+  font-weight: 700;
+}
+
+.link-button {
+  min-height: var(--tap-md);
+  padding: 0 8px;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* A pill-shaped switch: the open tab is a solid light pill, the others sit in a tinted track. */
+.top-bar-tabs {
+  display: flex;
+  gap: 4px;
+  max-width: calc(640px - 32px);
+  margin: 0 16px 16px;
+  padding: 4px;
+  border-radius: 14px;
+  background: rgb(0 0 0 / 22%);
+}
+
+@media (min-width: 672px) {
+  .top-bar-tabs {
+    margin: 0 auto 16px;
+  }
+}
+
+/* Dark mode's orange bar is lighter, so the track darkens it less and dark tab text keeps 4.5:1 contrast. */
+:root[data-theme='dark'] .top-bar-tabs {
+  background: rgb(0 0 0 / 15%);
+}
+
+.top-bar-tab {
+  flex: 1;
+  /* With wider letter spacing or bigger text, the emoji and word stack instead of overflowing the bar. */
+  min-width: 0;
+  flex-wrap: wrap;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-height: var(--tap-md);
+  border: none;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.88rem;
+  white-space: nowrap;
+  padding: 0 2px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.top-bar-tab:hover {
+  background: rgb(255 255 255 / 12%);
+}
+
+.top-bar-tab[aria-current='page'] {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 2px 6px rgb(0 0 0 / 25%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .top-bar-tab {
+    transition: none;
+  }
+}
+
+.chart {
+  margin: var(--card-gap) 0 0;
+  padding: 12px var(--card-padding) 8px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.chart-title {
+  font-weight: 700;
+}
+
+.chart-frame {
+  position: relative;
+  width: 100%;
+}
+
+.chart-frame svg {
+  display: block;
+  touch-action: pan-y;
+  outline-offset: 2px;
+}
+
+.chart-grid {
+  stroke: var(--border);
+  stroke-width: 1;
+}
+
+.chart-target {
+  stroke: var(--muted);
+  stroke-width: 1;
+  stroke-dasharray: 4 3;
+}
+
+.chart-crosshair {
+  stroke: var(--muted);
+  stroke-width: 1;
+}
+
+.chart-line {
+  fill: none;
+  stroke: var(--chart-series);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.chart-dot {
+  fill: var(--chart-series);
+  stroke: var(--surface);
+  stroke-width: 2;
+}
+
+.chart-axis-text {
+  fill: var(--muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.chart-end-label {
+  fill: var(--text);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.chart-tooltip {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 15%);
+  font-size: 0.8rem;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.log-entry-actions {
+  display: flex;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.log-entry .dish-top > .small-button {
+  margin-left: auto;
+}
+
+.danger-button {
+  border-color: var(--avoid);
+  background: var(--avoid-soft);
+  color: var(--avoid);
+  font-weight: 700;
+}
+
+.goals-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.portion-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.portion-label {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.portion-row .segmented {
+  flex: 1;
+  margin-bottom: 0;
+}
+
+.portion-row .segmented-option {
+  min-height: 40px;
+}
+
+.goals-form .segmented {
+  margin-bottom: 0;
+}
+
+.goals-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.goals-label {
+  font-weight: 700;
+}
+
+.goals-inputs {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--muted);
+}
+
+.goals-inputs input {
+  width: 5.5em;
+  min-height: var(--tap-md);
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text);
+  /* 16px or more stops iPhones from zooming in when the box is tapped. */
+  font: inherit;
+  font-size: 1rem;
+}
+
+.goals-select {
+  min-height: var(--tap-md);
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 1rem;
+}
+
+/* Sits right under the activity dropdown, as part of the same field. */
+.goals-activity-description {
+  margin: 0;
+}
+
+.goals-error {
+  color: var(--avoid);
+  font-size: 0.9rem;
+}
+
+.goals-targets {
+  padding: var(--card-padding);
+  border-radius: var(--radius-lg);
+  border: 2px solid var(--accent);
+  background: var(--surface);
+}
+
+.goals-target-numbers {
+  margin: 6px 0 0;
+  font-size: 1.2rem;
+}
+
+.goals-save {
+  justify-content: center;
+  min-height: var(--tap-lg);
+}
+
+.target-note {
+  margin: 8px 0 0;
+  padding: 6px 12px;
+  border-left: 4px solid var(--plate-protein-strong);
+  border-radius: var(--radius-sm);
+  background: var(--background);
+  font-size: 0.9rem;
+}
+
+/* Shown under the plate's totals until personal goals are saved. */
+.goals-prompt {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+/* A link-style button that flows inside a sentence instead of dropping onto its own line. */
+.link-button.inline-link {
+  display: inline;
+  min-height: 0;
+  padding: 0;
+  font-weight: 600;
+}
+
+.byo-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.byo-badge {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+.byo-name {
+  color: var(--muted);
+}
+
+.byo-role {
+  margin: 0;
+  padding: 6px 14px 2px;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.combo-line {
+  margin: 8px 0 0;
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--background);
+  font-size: 0.9rem;
+}
+
+.hall-card {
+  margin-top: var(--card-gap);
+  padding: var(--card-padding);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.hall-card.is-best {
+  border: 2px solid #e8a317;
+  box-shadow: 0 2px 10px rgb(232 163 23 / 25%);
+}
+
+.hall-card-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+}
+
+.hall-card-name {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.best-badge {
+  margin-left: auto;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: #e8a317;
+  color: #1c1f24;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.hall-card-facts,
+.hall-card-favorites,
+.hall-card-plate {
+  margin: 6px 0 0;
+}
+
+.hall-card-favorites {
+  color: var(--check);
+  font-weight: 600;
+}
+
+.hall-card-plate {
+  font-size: 0.95rem;
+}
+
+.hall-card .met {
+  color: var(--ok);
+  font-weight: 700;
+}
+
+.hall-card .short {
+  color: var(--check);
+  font-weight: 700;
+}
+
+.hall-card-open {
+  margin-top: 12px;
+}
+
+.hall-card-error {
+  margin-top: 8px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+}
+
+.hall-card-error p {
+  margin: 0 0 12px;
+}
+
+/* The viewer's own meal: a ＋ on each dish that turns into a red ✕ once the dish is in the meal. */
+.my-meal-button {
+  flex-shrink: 0;
+  min-width: var(--tap-icon);
+  min-height: var(--tap-icon);
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.my-meal-button.in-my-meal {
+  border-color: var(--avoid);
+  background: var(--avoid-soft);
+  color: var(--avoid);
+  font-weight: 700;
+}
+
+.my-meal {
+  margin: var(--card-gap) 0 0;
+  padding: var(--card-padding);
+  border-radius: var(--radius-lg);
+  border: 2px solid var(--accent);
+  background: var(--surface);
+}
+
+.extras-button {
+  display: block;
+  width: 100%;
+  min-height: var(--tap-md);
+  margin: 8px 0 0;
+  padding: 8px 12px;
+  border: 2px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--plate-empty);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.9rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.extras-button[aria-pressed='true'] {
+  border-color: var(--text);
+}
+
+.my-meal-list {
+  margin: 6px 0 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.my-meal-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
+}
+
+.my-meal-item .dish-detail {
+  margin: 0 0 0 auto;
+}
+
+.rated-dishes {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rated-dish {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px 8px;
+  padding: 2px 0;
+}
+
+.rated-dish-name {
+  font-size: 0.9rem;
+}
+
+.edit-portion-button {
+  min-height: 32px;
+  padding: 0 4px;
+  font-size: 0.85rem;
+}
+
+.log-portion-edit {
+  flex-basis: 100%;
+  margin-bottom: 6px;
+}
+
+.star-rating {
+  display: flex;
+  margin-left: auto;
+}
+
+.star-button {
+  min-width: var(--tap-icon);
+  min-height: var(--tap-icon);
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-size: 1.2rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.star-button.is-filled {
+  color: #e8a317;
+}
+
+/* The Log tab's list of every dish the viewer rated: one card, a row per dish. */
+.rated-dish-list {
+  margin: 8px 0 0;
+  padding: 4px var(--card-padding);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  list-style: none;
+}
+
+/* The search above the rated-dishes list: a magnifier, the text, and a ✕ once something is typed. */
+.search-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--tap-md);
+  margin-top: 8px;
+  padding: 0 4px 0 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.search-box:focus-within {
+  border-color: var(--accent);
+}
+
+.search-box-icon {
+  font-size: 0.9rem;
+}
+
+.search-box-input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  /* 16 px or more, or the iPhone zooms the page in when the box is tapped. */
+  font-size: 1rem;
+  appearance: none;
+}
+
+/* The app draws its own ✕, so the browser's built-in one is hidden. */
+.search-box-input::-webkit-search-cancel-button {
+  appearance: none;
+}
+
+.search-box-clear {
+  flex-shrink: 0;
+  width: var(--tap-sm);
+  height: var(--tap-sm);
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  cursor: pointer;
+}
+
+/* Name on the left (up to two lines), ratings on the right of the same row. */
+.rated-dish-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+}
+
+.rated-dish-row-name {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+  /* A very long name stops at two lines with "…" rather than pushing the row taller. */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+
+.rated-dish-row-stars {
+  flex-shrink: 0;
+  margin: 0;
+  white-space: nowrap;
+}
+
+.rated-dish-row + .rated-dish-row {
+  border-top: 1px solid var(--border);
+}
+
+.dish-rating {
+  margin: 2px 0 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #b07a0c;
+}
+
+:root[data-theme='dark'] .dish-rating {
+  color: #f0b93a;
+}
+
+/* The Settings page, opened from the gear in the top bar. */
+.settings-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.settings-header h1 {
+  margin: 0;
+}
+
+.settings-card {
+  margin-top: 8px;
+  padding: var(--card-padding);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.settings-diets {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px;
+}
+
+/* Diet rows reuse the dropdown's option style; here they are radio buttons rather than list options. */
+.picker-option[aria-checked='true'] {
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface));
+}
+
+.settings-subheading {
+  margin: 16px 0 8px;
+  font-size: 1rem;
+}
+
+.settings-card-text {
+  margin: 0 0 var(--text-to-button);
+}
+
+.settings-done {
+  color: var(--ok);
+  font-weight: 600;
+}
+
+/* The tutorial page, opened from Settings: one card per topic, read top to bottom. */
+.tutorial-section {
+  margin-top: var(--card-gap);
+  padding: var(--card-padding);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.tutorial-section p {
+  margin: 8px 0 0;
+  line-height: 1.5;
+}
+
+.tutorial-subheading {
+  margin: 16px 0 0;
+  font-size: 1rem;
+}
+
+.tutorial-list {
+  margin: 8px 0 0;
+  padding-left: 20px;
+  line-height: 1.5;
+}
+
+.tutorial-list li + li {
+  margin-top: 6px;
+}
+
+/* A button's name in the text, drawn like a small button so it can be matched to the screen. */
+.tutorial-key {
+  display: inline-block;
+  padding: 0 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--background);
+  font-size: 0.9em;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.tutorial-open {
+  margin-top: var(--text-to-button);
+}
+
+/* The gear stays lit while Settings is open, like the open tab. */
+.top-bar-icon-button[aria-current='page'] {
+  background: var(--surface);
+  border-color: var(--surface);
+}
+
+/* Settings' Clear My Data section: red outline and tint so erasing never looks like an ordinary setting. */
+.danger-zone {
+  margin-top: 32px;
+  padding: var(--card-padding);
+  border: 2px solid var(--avoid);
+  border-radius: var(--radius-lg);
+  background: var(--avoid-soft);
+}
+
+.danger-zone-title {
+  margin: 0 0 8px;
+  color: var(--avoid);
+  font-size: 1.1rem;
+}
+
+/* A solid red button for an action that can't be undone; the text uses the page color so it reads in both themes. */
+.choice-button.danger-solid-button {
+  flex: 0 1 auto;
+  border-color: var(--avoid);
+  background: var(--avoid);
+  color: var(--surface);
+  font-weight: 700;
+}
+
+/* The popup that confirms erasing. The browser keeps it above the page and dims everything behind it. */
+.danger-dialog {
+  width: min(400px, calc(100vw - 32px));
+  padding: 0;
+  border: 2px solid var(--avoid);
+  border-radius: var(--radius-xl);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 20px 50px rgb(0 0 0 / 40%);
+}
+
+.danger-dialog::backdrop {
+  background: rgb(0 0 0 / 60%);
+}
+
+.danger-dialog[open] {
+  animation: picker-open 0.15s ease-out;
+}
+
+.danger-dialog-box {
+  padding: 20px;
+}
+
+.danger-dialog-box p {
+  margin: 0 0 8px;
+}
+
+.danger-dialog-icon {
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.danger-dialog-title {
+  margin: 8px 0 12px;
+  color: var(--avoid);
+  font-size: 1.25rem;
+}
+
+.danger-dialog-list {
+  margin: 0 0 12px;
+  padding-left: 20px;
+}
+
+.danger-dialog-box .danger-dialog-note {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.danger-dialog-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: var(--text-to-button);
+}
+
+.danger-dialog-actions .choice-button {
+  flex: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .danger-dialog[open] {
+    animation: none;
+  }
+}
+
+/*
+ * Slide-outs on Plan (favorites on today, menu updated): a panel that slides in from the right edge, near the
+ * bottom so the top bar and pickers stay in view. No dimmed backdrop, so the page beside it keeps working.
+ */
+.slide-out {
+  position: fixed;
+  right: 12px;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  z-index: 50;
+  width: min(340px, calc(100vw - 24px));
+  max-height: 60dvh;
+  overflow-y: auto;
+  padding: 16px;
+  border: 2px solid var(--accent);
+  border-radius: var(--radius-xl);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 35%);
+  animation: slide-out-in 0.35s ease-out;
+}
+
+@keyframes slide-out-in {
+  from {
+    transform: translateX(calc(100% + 24px));
+  }
+
+  to {
+    transform: translateX(0);
+  }
+}
+
+.slide-out-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.slide-out-header .section-title {
+  margin-top: 0;
+}
+
+.slide-out-close {
+  flex: none;
+  width: var(--tap-md);
+  height: var(--tap-md);
+  margin: -10px -10px 0 0;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+
+.slide-out ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.slide-out-text {
+  margin: 0;
+}
+
+.slide-out-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  margin-top: 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slide-out {
+    animation: none;
+  }
+}
+
+/* "Your week on a plate": full-screen slides over the whole app, one stat each. */
+.recap {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  padding: calc(12px + env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+    calc(16px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  color: #ffffff;
+  cursor: pointer;
+  user-select: none;
+  outline: none;
+  transition: background 0.4s;
+}
+
+/* Dark versions of the MyPlate colors, so white text reads on every slide. */
+.recap-color-0 {
+  background: linear-gradient(160deg, #13294b, #3b2a6e);
+}
+
+.recap-color-1 {
+  background: linear-gradient(160deg, #a14a0c, #6b2a1a);
+}
+
+.recap-color-2 {
+  background: linear-gradient(160deg, #4b2f86, #1f3a7a);
+}
+
+.recap-color-3 {
+  background: linear-gradient(160deg, #1f6b35, #144a4a);
+}
+
+.recap-color-4 {
+  background: linear-gradient(160deg, #a12e3a, #5e2148);
+}
+
+.recap-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.recap-progress {
+  flex: 1;
+  display: flex;
+  gap: 4px;
+}
+
+.recap-bar {
+  flex: 1;
+  height: 4px;
+  border-radius: 2px;
+  background: rgb(255 255 255 / 30%);
+}
+
+.recap-bar.is-done {
+  background: #ffffff;
+}
+
+.recap-x {
+  flex-shrink: 0;
+  width: var(--tap-md);
+  height: var(--tap-md);
+  border: none;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 15%);
+  color: #ffffff;
+  font: inherit;
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+
+.recap-slide {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  max-width: 480px;
+  width: 100%;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.recap-slide p {
+  margin: 0;
+}
+
+.recap-above {
+  font-size: 1.3rem;
+  font-weight: 600;
+  opacity: 0.9;
+}
+
+.recap-slide .recap-big {
+  margin: 12px 0;
+  font-size: clamp(3rem, 18vw, 5.5rem);
+  font-weight: 800;
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+}
+
+.recap-below {
+  font-size: 1.25rem;
+  line-height: 1.5;
+}
+
+.recap-slide .recap-detail {
+  margin-top: 12px;
+  font-size: 1rem;
+  opacity: 0.85;
+}
+
+.recap-dishes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-weight: 700;
+}
+
+.recap-dishes li + li {
+  margin-top: 6px;
+}
+
+.recap-close-button {
+  min-height: var(--tap-lg);
+  margin-top: 32px;
+  padding: 0 40px;
+  border: none;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #13294b;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Share and Close on the last slide: Share is the solid one, Close an outline. */
+.recap-buttons {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin-top: 32px;
+}
+
+.recap-buttons .recap-close-button {
+  margin-top: 0;
+  min-width: 240px;
+}
+
+.recap-share-button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.recap-close-button.recap-close-plain {
+  border: 2px solid rgb(255 255 255 / 70%);
+  background: transparent;
+  color: #ffffff;
+}
+
+.recap-hint {
+  min-height: 1.5em;
+  margin: 0;
+  font-size: 0.85rem;
+  text-align: center;
+  opacity: 0.7;
+}
+
+/* The Sunday button into "Your week on a plate", in the slides' colors so it looks like part of them. */
+.build-plate-button.week-recap-button {
+  margin: var(--text-to-button) 0 0;
+  background: linear-gradient(120deg, #3b2a6e, #a14a0c);
+}
+
+/* Settings' "My own rules" builder. */
+.custom-rules-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 16px;
+  color: var(--muted);
+}
+
+.custom-rules-field input {
+  min-height: var(--tap-md);
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text);
+  /* 16px or more stops iPhones from zooming in when the box is tapped. */
+  font: inherit;
+  font-size: 1rem;
+}
+
+.custom-rules-limit {
+  margin-bottom: 10px;
+}
+
+.custom-rules-limit-name {
+  min-width: 6.5em;
+  color: var(--text);
+}
+
+.custom-rules-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.custom-rules-error {
+  display: block;
+  margin: 4px 0 0;
+}
+
+/* The builder grows open under "Build your own" inside the Diet list. */
+.settings-diets .custom-rules {
+  padding: 4px 10px 12px;
+}
+
+/* Leaves room for the sticky top bar when Settings scrolls to "Build your own". */
+.settings-diets .picker-option {
+  scroll-margin-top: 140px;
+}
+
+.custom-rules-intro {
+  margin: 4px 0;
+  font-weight: 600;
+}
+
+/* "Save as a plan" at the bottom of the diet builder: a name box with Save beside it. */
+.plan-save {
+  margin-top: 20px;
+  padding-top: 4px;
+  border-top: 1px solid var(--border);
+}
+
+.plan-save-name {
+  flex: 1;
+  min-width: 0;
+  margin-top: 8px;
+}
