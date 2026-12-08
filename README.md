@@ -4,6 +4,10 @@ A web app for UIUC's residence dining halls (ISR, Ikenberry, PAR, and LAR). It s
 dish **OK**, **Check**, or **Avoid** for the diet you pick, builds a balanced MyPlate-style plate, and keeps a meal
 log with daily nutrient charts.
 
+<p align="center">
+  <img src="docs/build-my-plate.png" alt="Build my plate on an iPhone: a MyPlate-style circle filled with fruit, grains, vegetables, and protein from ISR's dinner menu, with calories and protein totals" width="320">
+</p>
+
 - **Diets:** Halal (the default: halal meat or vegetarian, no pork, gelatin, or alcohol), Halal + Vegetarian,
   Vegetarian, Vegan, Jain, Kosher, or no restrictions, plus optional no-gluten and no-milk settings.
 - **Plan tab:** the next meal at the chosen hall, favorites, and "Build my plate" with swappable items and an
