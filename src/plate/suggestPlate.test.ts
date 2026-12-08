@@ -123,6 +123,18 @@ describe('foodGroup', () => {
     expect(foodGroup(dish('Mirin-Seasoned Lentils & Brown Rice', 'Starches', 13))).toBe('grain')
   })
 
+  it('makes sweet potatoes and big vegetable sides vegetables, but keeps white potatoes grains', () => {
+    // Real names and categories from ISR's Dec 8 dinner: Fried Kale is a pound with 21 g protein.
+    expect(foodGroup(dish('Fried Kale', 'None', 21))).toBe('vegetable')
+    expect(foodGroup(dish('Mashed Sweet Potatoes', 'Starches', 0))).toBe('vegetable')
+    expect(foodGroup(dish('Sweet Potato Fries', 'None', 2))).toBe('vegetable')
+    expect(foodGroup(dish('Mashed Potatoes', 'Starches', 3))).toBe('grain')
+    expect(foodGroup(dish('French Fries', 'None', 3))).toBe('grain')
+    // Mains stay mains.
+    expect(foodGroup(dish('Eggplant Parmesan', 'Entrees', 15))).toBe('protein')
+    expect(foodGroup(dish('Kale Salad with Chicken', 'None', 20))).toBe('protein')
+  })
+
   it('makes dessert salads extras, but keeps sweet vegetables as vegetables', () => {
     const withIngredients = (item: MenuItem, ingredients: string): MenuItem => ({ ...item, ingredients })
     // Real ingredient text from the menu, shortened.

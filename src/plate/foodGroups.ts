@@ -54,6 +54,9 @@ export function isLegume(item: MenuItem): boolean {
   return LEGUMES.test(item.name) && !/\bgreen beans?\b|\bbean sprouts?\b/i.test(item.name)
 }
 
+// Sweet potatoes are vegetables (Zayan, 2026-12-07), even filed under Starches; white potatoes and fries stay grains.
+const SWEET_POTATOES = /\b(sweet\s+potato(es)?|yams?)\b/i
+
 function isDessertSalad(item: MenuItem): boolean {
   return DESSERT_SALAD_NAMES.test(item.name) || DESSERT_SALAD_INGREDIENTS.test(item.ingredients ?? '')
 }
@@ -71,6 +74,14 @@ const PROTEIN_WORDS =
   /\b(eggs?|tofu|tempeh|seitan|dal|lentils?|chickpeas?|chicken|beef|lamb|turkey|fish|salmon|tuna|cod|burgers?|sausages?|patty|patties|meatballs?|kebabs?)\b/i
 
 function groupFromName(item: MenuItem): FoodGroup {
+  // A vegetable side with a big serving ("Fried Kale" is a pound, 21 g protein) is still a vegetable. Entrées such as
+  // Eggplant Parmesan stay mains.
+  const vegetableSide =
+    item.category !== 'Entrees' &&
+    VEGETABLE_WORDS.test(item.name) &&
+    !GRAIN_WORDS.test(item.name) &&
+    !PROTEIN_WORDS.test(item.name)
+  if (vegetableSide || SWEET_POTATOES.test(item.name)) return 'vegetable'
   if (hasProteinServing(item)) return 'protein'
   // Grains first, so "Egg Fried Rice" and "Egg Rolls" stay grains.
   if (GRAIN_WORDS.test(item.name)) return 'grain'
@@ -86,6 +97,7 @@ export function foodGroup(item: MenuItem): FoodGroup {
   if (fromCategory === 'vegetable' && GARNISHES.test(item.name)) return 'extra'
   // "Black Beans" filed as a Starch is a vegetable; "Lentil Rice Pilaf" is still a grain.
   if (fromCategory === 'grain' && LEGUMES.test(item.name) && !GRAIN_WORDS.test(item.name)) return 'vegetable'
+  if (fromCategory === 'grain' && SWEET_POTATOES.test(item.name)) return 'vegetable'
   // A protein-rich "salad" such as tuna salad belongs in the protein spot, and farro or pasta salad in the grain spot.
   if (fromCategory === 'vegetable' && hasProteinServing(item)) return 'protein'
   if (fromCategory === 'vegetable' && GRAIN_WORDS.test(item.name)) return 'grain'
