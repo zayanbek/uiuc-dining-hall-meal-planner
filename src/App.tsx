@@ -68,6 +68,7 @@ import { forgetFood, loadSavedFoods, mealForOutsideFood, rememberFood, saveSaved
 import { buildWeekRecap, recapWeek } from './log/weekRecap.ts'
 import { useTheme } from './theme.ts'
 import type { Tab, View } from './tabs.ts'
+import SourceCodeLink from './SourceCodeLink.tsx'
 import TopBar from './TopBar.tsx'
 import TutorialView from './TutorialView.tsx'
 import WelcomeCard from './WelcomeCard.tsx'
@@ -349,246 +350,250 @@ export default function App() {
         theme={theme}
         onToggleTheme={toggleTheme}
       />
-      {view === 'settings' ? (
-        <main className="app">
-          <SettingsView
-            theme={theme}
-            onThemeChange={(picked) => {
-              if (picked !== theme) toggleTheme()
-            }}
-            profile={profile}
-            onProfileChange={changeProfile}
-            onClearData={clearMyData}
-            onOpenTutorial={() => changeView('tutorial')}
-            showWeekRecap={showWeekRecap}
-            latestWeek={latestWeek}
-            latestRecap={buildWeekRecap(mealLog, latestWeek, dailyProteinTarget, myRatings)}
-            dailyProteinTarget={dailyProteinTarget}
-            onShowWeekRecapChange={(show) => {
-              setShowWeekRecap(show)
-              saveShowWeekRecap(show)
-            }}
-            favoritePopUps={favoritePopUps}
-            onFavoritePopUpsChange={changeFavoritePopUps}
-            showHomeScreenSteps={canAddToHomeScreen(device)}
-            onBack={() => changeView(viewBeforeSettings)}
-            scrollToBuilder={scrollToBuilder}
-          />
-        </main>
-      ) : view === 'tutorial' ? (
-        <main className="app">
-          <TutorialView onOpenTab={changeView} onBack={() => changeView('settings')} />
-        </main>
-      ) : view === 'goals' ? (
-        <main className="app">
-          <GoalsView
-            savedGoals={goals}
-            onSave={(changed) => {
-              setGoals(changed)
-              saveGoals(changed)
-            }}
-          />
-        </main>
-      ) : view === 'ahead' ? (
-        <main className="app">
-          <AheadView
-            today={today}
-            choice={aheadChoice}
-            onChoiceChange={setAheadChoice}
-            profile={profile}
-            favorites={favorites}
-            proteinTargetFor={(date, meal) => plateTargetOn(date, meal).proteinGrams}
-            onOpenHall={(picked, pickedChoice) => {
-              pickHall(picked)
-              setChoice(pickedChoice)
-              changeView('plan')
-            }}
-          />
-        </main>
-      ) : view === 'log' ? (
-        <main className="app">
-          <MealLogView
-            entries={mealLog}
-            today={today}
-            dailyProteinTarget={dailyProteinTarget}
-            dailyCalorieTarget={targets?.dailyCalories ?? null}
-            onDelete={removeLogEntry}
-            onChangeServings={changeLoggedServings}
-            onGoToPlan={() => changeView('plan')}
-            myRatings={myRatings}
-            onRate={rateDish}
-            ratingError={ratingError}
-            showWeekRecap={showWeekRecap}
-            savedFoods={savedFoods}
-            outsideFoodMeal={mealForOutsideFood(mealsLeft)}
-            onAddOutsideFood={addOutsideFood}
-            onForgetFood={(foodName) => setSavedFoods((current) => forgetFood(current, foodName))}
-          />
-        </main>
-      ) : (
-        <main className="app">
-          {welcomePending && <WelcomeCard onStart={startFromWelcome} />}
-          {/* One card at a time: a first visit picks a diet before hearing about the home screen. */}
-          {installHintVisible && <InstallHintCard onDismiss={() => setShowInstallHint(false)} />}
-          {backPlace && (
-            <button
-              type="button"
-              className="small-button jump-back"
-              onClick={() => {
-                pickHall(backPlace.hall)
-                setChoice(backPlace.choice)
+      <main className="app">
+        {view === 'settings' ? (
+          <>
+            <SettingsView
+              theme={theme}
+              onThemeChange={(picked) => {
+                if (picked !== theme) toggleTheme()
               }}
-            >
-              ← Back to {backLabel(backPlace, { hall, choice })}
-            </button>
-          )}
-          <FavoriteAlerts
-            today={today}
-            meals={mealsLeft}
-            favorites={favorites}
-            profile={profile}
-            selected={{ hall, choice }}
-            onOpen={(picked, meal) => {
-              const opened = { hall: picked, choice: { date: today, meal } }
-              pickHall(picked)
-              setChoice(opened.choice)
-              setFavoriteJump(jumpFor({ hall, choice }, opened))
-            }}
-            popUpAllowed={canPopUpFavorites({
-              popUpsOn: favoritePopUps,
-              popUpState: favoritePopUpState,
-              welcomePending,
-            })}
-            onPopUpShown={() => setFavoritePopUpState((state) => (state === 'not shown' ? 'open' : state))}
-            onPopUpClose={() => setFavoritePopUpState('closed')}
-            onTurnOffPopUps={() => {
-              setFavoritePopUpState('closed')
-              changeFavoritePopUps(false)
-            }}
-          />
-          <header className="app-header">
-            <h1>Dining Hall Meal Planner</h1>
-            <p className="subtitle">
-              <strong>{shownDiet.name}</strong> · {shownDiet.details}
-            </p>
-            <SegmentedControl
-              label="Day"
-              segments={daySegments(today)}
-              value={choice.date}
-              onChange={(date) => {
-                setFavoriteJump(null)
-                setChoice({ ...choice, date })
+              profile={profile}
+              onProfileChange={changeProfile}
+              onClearData={clearMyData}
+              onOpenTutorial={() => changeView('tutorial')}
+              showWeekRecap={showWeekRecap}
+              latestWeek={latestWeek}
+              latestRecap={buildWeekRecap(mealLog, latestWeek, dailyProteinTarget, myRatings)}
+              dailyProteinTarget={dailyProteinTarget}
+              onShowWeekRecapChange={(show) => {
+                setShowWeekRecap(show)
+                saveShowWeekRecap(show)
+              }}
+              favoritePopUps={favoritePopUps}
+              onFavoritePopUpsChange={changeFavoritePopUps}
+              showHomeScreenSteps={canAddToHomeScreen(device)}
+              onBack={() => changeView(viewBeforeSettings)}
+              scrollToBuilder={scrollToBuilder}
+            />
+          </>
+        ) : view === 'tutorial' ? (
+          <>
+            <TutorialView onOpenTab={changeView} onBack={() => changeView('settings')} />
+          </>
+        ) : view === 'goals' ? (
+          <>
+            <GoalsView
+              savedGoals={goals}
+              onSave={(changed) => {
+                setGoals(changed)
+                saveGoals(changed)
               }}
             />
-            <SegmentedControl
-              label="Meal"
-              segments={MEAL_SEGMENTS}
-              value={choice.meal}
-              onChange={(meal) => {
-                setFavoriteJump(null)
-                setChoice({ ...choice, meal })
+          </>
+        ) : view === 'ahead' ? (
+          <>
+            <AheadView
+              today={today}
+              choice={aheadChoice}
+              onChoiceChange={setAheadChoice}
+              profile={profile}
+              favorites={favorites}
+              proteinTargetFor={(date, meal) => plateTargetOn(date, meal).proteinGrams}
+              onOpenHall={(picked, pickedChoice) => {
+                pickHall(picked)
+                setChoice(pickedChoice)
+                changeView('plan')
               }}
             />
-            <h2 className="meal-title">
-              {hallName} {choice.meal} · {dayLabel(choice.date)}
-            </h2>
-          </header>
-
-          {loadState.status === 'loading' && (
-            <p className="status" role="status">
-              Loading {hallName}'s {choice.meal.toLowerCase()} menu and checking every dish's ingredients…
-              The first load of a meal can take 10–20 seconds.
-            </p>
-          )}
-
-          {/* Waits while the favorites slide-out is open, so the two never cover each other. */}
-          {loadState.status === 'loaded' && loadState.note && favoritePopUpState !== 'open' && (
-            <SlideOut
-              title={loadState.note.kind === 'updated' ? 'Menu updated' : "Couldn't check for menu changes"}
-              onClose={dismissMenuNote}
-              actions={
-                <button type="button" className="choice-button" onClick={dismissMenuNote}>
-                  OK
-                </button>
-              }
-            >
-              <p className="slide-out-text" role="status">
-                {loadState.note.kind === 'updated'
-                  ? `${hallName}'s ${choice.meal.toLowerCase()} on ${dayLabel(choice.date)} changed since you last opened it. ${loadState.note.text}`
-                  : 'This is the copy saved on your phone, so it may be out of date.'}
-              </p>
-            </SlideOut>
-          )}
-
-          {loadState.status === 'error' && (
-            <div className="status status-error" role="alert">
-              <p>Couldn't load the menu: {loadState.message}</p>
-              <p>Check your connection, or the menu site may be down for a moment.</p>
-              <button type="button" className="choice-button" onClick={() => setRetryCount(retryCount + 1)}>
-                Try again
+          </>
+        ) : view === 'log' ? (
+          <>
+            <MealLogView
+              entries={mealLog}
+              today={today}
+              dailyProteinTarget={dailyProteinTarget}
+              dailyCalorieTarget={targets?.dailyCalories ?? null}
+              onDelete={removeLogEntry}
+              onChangeServings={changeLoggedServings}
+              onGoToPlan={() => changeView('plan')}
+              myRatings={myRatings}
+              onRate={rateDish}
+              ratingError={ratingError}
+              showWeekRecap={showWeekRecap}
+              savedFoods={savedFoods}
+              outsideFoodMeal={mealForOutsideFood(mealsLeft)}
+              onAddOutsideFood={addOutsideFood}
+              onForgetFood={(foodName) => setSavedFoods((current) => forgetFood(current, foodName))}
+            />
+          </>
+        ) : (
+          <>
+            {welcomePending && <WelcomeCard onStart={startFromWelcome} />}
+            {/* One card at a time: a first visit picks a diet before hearing about the home screen. */}
+            {installHintVisible && <InstallHintCard onDismiss={() => setShowInstallHint(false)} />}
+            {backPlace && (
+              <button
+                type="button"
+                className="small-button jump-back"
+                onClick={() => {
+                  pickHall(backPlace.hall)
+                  setChoice(backPlace.choice)
+                }}
+              >
+                ← Back to {backLabel(backPlace, { hall, choice })}
               </button>
-            </div>
-          )}
-
-          {menu &&
-            (menu.stations.length === 0 ? (
-              <p className="status">
-                {hallName} has no {choice.meal.toLowerCase()} menu posted for {dayLabel(choice.date)}.
-                Try another meal or day.
+            )}
+            <FavoriteAlerts
+              today={today}
+              meals={mealsLeft}
+              favorites={favorites}
+              profile={profile}
+              selected={{ hall, choice }}
+              onOpen={(picked, meal) => {
+                const opened = { hall: picked, choice: { date: today, meal } }
+                pickHall(picked)
+                setChoice(opened.choice)
+                setFavoriteJump(jumpFor({ hall, choice }, opened))
+              }}
+              popUpAllowed={canPopUpFavorites({
+                popUpsOn: favoritePopUps,
+                popUpState: favoritePopUpState,
+                welcomePending,
+              })}
+              onPopUpShown={() => setFavoritePopUpState((state) => (state === 'not shown' ? 'open' : state))}
+              onPopUpClose={() => setFavoritePopUpState('closed')}
+              onTurnOffPopUps={() => {
+                setFavoritePopUpState('closed')
+                changeFavoritePopUps(false)
+              }}
+            />
+            <header className="app-header">
+              <h1>Dining Hall Meal Planner</h1>
+              <p className="subtitle">
+                <strong>{shownDiet.name}</strong> · {shownDiet.details}
               </p>
-            ) : (
-              <>
-                {/* A new key starts the plate over when the meal or diet changes (some dishes may no longer be OK). */}
-                {myMealItems.length > 0 && (
-                  <MyMealTray
-                    items={myMealItems}
-                    showMacros={showMacros}
-                    onShowMacrosChange={(show) => {
-                      setShowMacros(show)
-                      saveShowMacros(show)
-                    }}
-                    onRemove={toggleMyMeal}
-                    onClear={() => setMyMeal({ key: myMealKey, dishNames: [] })}
-                    loggedEntryId={myMealLoggedEntryId}
-                    onLog={logMyMeal}
-                    onUndoLog={removeLogEntry}
-                  />
-                )}
-                <PlateBuilder
-                  key={`${requestKey} ${JSON.stringify(profile)}`}
-                  menu={menu}
-                  preferHalalMeat={prefersHalalMeat(profile)}
-                  proteinTargetGrams={plateTarget.proteinGrams}
-                  dayTarget={plateTarget}
-                  onSetGoals={goals ? null : () => changeView('goals')}
-                  favorites={favorites}
-                  mealLog={mealLog}
-                  myRatings={myRatings}
-                  onLogPlate={logPlate}
-                  onUndoLog={removeLogEntry}
-                  plate={plateFor(savedPlate, plateKey, mealLog)}
-                  onPlateChange={(plate) => setSavedPlate(plate && { key: plateKey, plate })}
-                />
-                <MenuView
-                  menu={menu}
-                  showAvoided={showAvoided}
-                  onToggleAvoided={setShowAvoided}
-                  favorites={favorites}
-                  onToggleFavorite={toggleFavorite}
-                  myMealNames={new Set(myMealItems.map((item) => item.name))}
-                  onToggleMyMeal={toggleMyMeal}
-                  myRatings={myRatings}
-                  ratingSummaries={ratingSummaries}
-                />
-              </>
-            ))}
+              <SegmentedControl
+                label="Day"
+                segments={daySegments(today)}
+                value={choice.date}
+                onChange={(date) => {
+                  setFavoriteJump(null)
+                  setChoice({ ...choice, date })
+                }}
+              />
+              <SegmentedControl
+                label="Meal"
+                segments={MEAL_SEGMENTS}
+                value={choice.meal}
+                onChange={(meal) => {
+                  setFavoriteJump(null)
+                  setChoice({ ...choice, meal })
+                }}
+              />
+              <h2 className="meal-title">
+                {hallName} {choice.meal} · {dayLabel(choice.date)}
+              </h2>
+            </header>
 
-          <footer className="footnote">
-            Based on EatSmart's labels and ingredient lists. A keyword check can miss things, so ask dining staff
-            when you're unsure.
-          </footer>
-        </main>
-      )}
+            {loadState.status === 'loading' && (
+              <p className="status" role="status">
+                Loading {hallName}'s {choice.meal.toLowerCase()} menu and checking every dish's ingredients…
+                The first load of a meal can take 10–20 seconds.
+              </p>
+            )}
+
+            {/* Waits while the favorites slide-out is open, so the two never cover each other. */}
+            {loadState.status === 'loaded' && loadState.note && favoritePopUpState !== 'open' && (
+              <SlideOut
+                title={loadState.note.kind === 'updated' ? 'Menu updated' : "Couldn't check for menu changes"}
+                onClose={dismissMenuNote}
+                actions={
+                  <button type="button" className="choice-button" onClick={dismissMenuNote}>
+                    OK
+                  </button>
+                }
+              >
+                <p className="slide-out-text" role="status">
+                  {loadState.note.kind === 'updated'
+                    ? `${hallName}'s ${choice.meal.toLowerCase()} on ${dayLabel(choice.date)} changed since you last opened it. ${loadState.note.text}`
+                    : 'This is the copy saved on your phone, so it may be out of date.'}
+                </p>
+              </SlideOut>
+            )}
+
+            {loadState.status === 'error' && (
+              <div className="status status-error" role="alert">
+                <p>Couldn't load the menu: {loadState.message}</p>
+                <p>Check your connection, or the menu site may be down for a moment.</p>
+                <button type="button" className="choice-button" onClick={() => setRetryCount(retryCount + 1)}>
+                  Try again
+                </button>
+              </div>
+            )}
+
+            {menu &&
+              (menu.stations.length === 0 ? (
+                <p className="status">
+                  {hallName} has no {choice.meal.toLowerCase()} menu posted for {dayLabel(choice.date)}.
+                  Try another meal or day.
+                </p>
+              ) : (
+                <>
+                  {/* A new key starts the plate over when the meal or diet changes
+                      (some dishes may no longer be OK). */}
+                  {myMealItems.length > 0 && (
+                    <MyMealTray
+                      items={myMealItems}
+                      showMacros={showMacros}
+                      onShowMacrosChange={(show) => {
+                        setShowMacros(show)
+                        saveShowMacros(show)
+                      }}
+                      onRemove={toggleMyMeal}
+                      onClear={() => setMyMeal({ key: myMealKey, dishNames: [] })}
+                      loggedEntryId={myMealLoggedEntryId}
+                      onLog={logMyMeal}
+                      onUndoLog={removeLogEntry}
+                    />
+                  )}
+                  <PlateBuilder
+                    key={`${requestKey} ${JSON.stringify(profile)}`}
+                    menu={menu}
+                    preferHalalMeat={prefersHalalMeat(profile)}
+                    proteinTargetGrams={plateTarget.proteinGrams}
+                    dayTarget={plateTarget}
+                    onSetGoals={goals ? null : () => changeView('goals')}
+                    favorites={favorites}
+                    mealLog={mealLog}
+                    myRatings={myRatings}
+                    onLogPlate={logPlate}
+                    onUndoLog={removeLogEntry}
+                    plate={plateFor(savedPlate, plateKey, mealLog)}
+                    onPlateChange={(plate) => setSavedPlate(plate && { key: plateKey, plate })}
+                  />
+                  <MenuView
+                    menu={menu}
+                    showAvoided={showAvoided}
+                    onToggleAvoided={setShowAvoided}
+                    favorites={favorites}
+                    onToggleFavorite={toggleFavorite}
+                    myMealNames={new Set(myMealItems.map((item) => item.name))}
+                    onToggleMyMeal={toggleMyMeal}
+                    myRatings={myRatings}
+                    ratingSummaries={ratingSummaries}
+                  />
+                </>
+              ))}
+
+            <footer className="footnote">
+              Based on EatSmart's labels and ingredient lists. A keyword check can miss things, so ask dining staff
+              when you're unsure.
+            </footer>
+          </>
+        )}
+        <SourceCodeLink />
+      </main>
     </>
   )
 }
