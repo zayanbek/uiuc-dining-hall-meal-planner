@@ -101,6 +101,7 @@ A web app that plans meals at UIUC's residence dining halls (ISR, Ikenberry, PAR
 - 2026-12-07 — **Final video** for the course: done (Zayan).
 - 2026-12-07 — **Public copy on Zayan's GitHub:** https://github.com/zayanbek/uiuc-dining-hall-meal-planner, for Zayan's resume. Same app, tests, README and PLAN.md, without the course files (`.claude/`, `.claude-sessions/`, `.githooks/`, `CLAUDE.md`) and with fresh history, since the course history holds session transcripts. `scripts/sync-personal-repo.sh` copies each new course commit to it with the same message.
 - 2026-12-07 — **README screenshot:** the Build my plate screen (tomorrow's real ISR dinner, Halal, iPhone size) under the README's first paragraph, so someone opening the public repo sees the app first. Zayan looked at it on GitHub: "That looks good."
+- 2026-12-07 — **GitHub link on every screen:** a "View the code on GitHub" link to the public repo ends Plan, Ahead, Log, Goals, Settings, and the tutorial (the screens now share one `<main>`; `e2e/sourceCodeLink.e2e.ts` checks each). Zayan tried it on their iPhone: "that looks good".
 
 ## Next
 
